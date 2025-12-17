@@ -3,18 +3,18 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
 interface UsernamePageProps {
-  params: {
+  params: Promise<{
     username: string
-  }
+  }>
 }
 
-// Список зарезервированных путей, которые не должны обрабатываться как username
+// Reserved paths that should not be treated as usernames
 const RESERVED_PATHS = ["login", "signup", "settings", "profile", "api", "_next", "favicon.ico"]
 
 export async function generateMetadata({ params }: UsernamePageProps): Promise<Metadata> {
-  const username = params.username
+  const { username } = await params
 
-  // Если это зарезервированный путь, не генерируем метаданные
+  // If reserved path, don't generate metadata
   if (RESERVED_PATHS.includes(username.toLowerCase())) {
     return {
       title: "Not Found",
@@ -27,22 +27,14 @@ export async function generateMetadata({ params }: UsernamePageProps): Promise<M
   }
 }
 
-export default function UsernamePage({ params }: UsernamePageProps) {
-  const { username } = params
+export default async function UsernamePage({ params }: UsernamePageProps) {
+  const { username } = await params
 
-  // Проверяем, не является ли путь зарезервированным
+  // Check if path is reserved
   if (RESERVED_PATHS.includes(username.toLowerCase())) {
     notFound()
   }
 
-  // В реальном приложении здесь был бы запрос к API для проверки существования пользователя
-  // const userExists = await checkUserExists(username)
-  // if (!userExists) {
-  //   notFound()
-  // }
-
-  const isOwnProfile = username === "vagif" // В реальном приложении здесь была бы проверка текущего пользователя
-
-  return <ProfilePage username={username} viewMode={isOwnProfile ? "owner" : "public"} />
+  // ViewMode will be determined client-side by checking if current user matches username
+  return <ProfilePage username={username} viewMode="public" />
 }
-

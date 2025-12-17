@@ -1,10 +1,12 @@
 "use client"
 
 import { motion } from "framer-motion"
-import { MessageCircle, Send, Instagram, X, Settings } from "lucide-react"
+import { Settings } from "lucide-react"
+import * as LucideIcons from "lucide-react"
 import Link from "next/link"
 import type { ViewMode } from "./page"
 import ProfileQRCode from "./qr-code"
+import { Link as LinkType } from "@/types/link"
 
 interface ProfileHeroProps {
   isLoaded: boolean
@@ -15,9 +17,17 @@ interface ProfileHeroProps {
     bio: string
     avatar: string
   }
+  links?: LinkType[]
 }
 
-export default function ProfileHero({ isLoaded, viewMode, userData }: ProfileHeroProps) {
+// Get Lucide icon by name
+const getIcon = (iconName: string | null | undefined) => {
+  if (!iconName) return LucideIcons.Link2
+  const IconComponent = (LucideIcons as Record<string, React.ComponentType<{ className?: string }>>)[iconName]
+  return IconComponent || LucideIcons.Link2
+}
+
+export default function ProfileHero({ isLoaded, viewMode, userData, links = [] }: ProfileHeroProps) {
   const container = {
     hidden: { opacity: 0 },
     show: {
@@ -33,6 +43,9 @@ export default function ProfileHero({ isLoaded, viewMode, userData }: ProfileHer
     hidden: { y: 20, opacity: 0 },
     show: { y: 0, opacity: 1, transition: { type: "spring", stiffness: 300, damping: 24 } },
   }
+
+  // Filter active links for display
+  const activeLinks = links.filter(link => link.is_active)
 
   return (
     <section className="mb-12">
@@ -68,50 +81,26 @@ export default function ProfileHero({ isLoaded, viewMode, userData }: ProfileHer
             variants={container}
             initial="hidden"
             animate={isLoaded ? "show" : "hidden"}
-            className="flex gap-3 mb-6 md:hidden"
+            className="flex gap-3 mb-6 md:hidden flex-wrap justify-center"
           >
-            <motion.a
-              href="https://twitter.com/username"
-              target="_blank"
-              rel="noopener noreferrer"
-              variants={item}
-              whileHover={{ scale: 1.1, backgroundColor: "#252532" }}
-              whileTap={{ scale: 0.95 }}
-              className="w-10 h-10 rounded-full bg-[#1d1d26] flex items-center justify-center"
-            >
-              <X className="w-4 h-4" />
-            </motion.a>
-            <motion.a
-              href="https://t.me/username"
-              target="_blank"
-              rel="noopener noreferrer"
-              variants={item}
-              whileHover={{ scale: 1.1, backgroundColor: "#252532" }}
-              whileTap={{ scale: 0.95 }}
-              className="w-10 h-10 rounded-full bg-[#1d1d26] flex items-center justify-center"
-            >
-              <MessageCircle className="w-4 h-4" />
-            </motion.a>
-            <motion.a
-              href="mailto:email@example.com"
-              variants={item}
-              whileHover={{ scale: 1.1, backgroundColor: "#252532" }}
-              whileTap={{ scale: 0.95 }}
-              className="w-10 h-10 rounded-full bg-[#1d1d26] flex items-center justify-center"
-            >
-              <Send className="w-4 h-4" />
-            </motion.a>
-            <motion.a
-              href="https://instagram.com/username"
-              target="_blank"
-              rel="noopener noreferrer"
-              variants={item}
-              whileHover={{ scale: 1.1, backgroundColor: "#252532" }}
-              whileTap={{ scale: 0.95 }}
-              className="w-10 h-10 rounded-full bg-[#1d1d26] flex items-center justify-center"
-            >
-              <Instagram className="w-4 h-4" />
-            </motion.a>
+            {activeLinks.map((link) => {
+              const Icon = getIcon(link.icon)
+              return (
+                <motion.a
+                  key={link.link_id}
+                  href={link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  variants={item}
+                  whileHover={{ scale: 1.1, backgroundColor: "#252532" }}
+                  whileTap={{ scale: 0.95 }}
+                  className="w-10 h-10 rounded-full bg-[#1d1d26] flex items-center justify-center"
+                  title={link.title}
+                >
+                  <Icon className="w-4 h-4" />
+                </motion.a>
+              )
+            })}
             <motion.div variants={item}>
               <ProfileQRCode username={userData.name.toLowerCase()} viewMode={viewMode} />
             </motion.div>
@@ -124,7 +113,7 @@ export default function ProfileHero({ isLoaded, viewMode, userData }: ProfileHer
             <motion.div variants={item} className="text-sm flex items-center gap-2 mb-1">
               <span className="text-[#4a8ec7]">
                 <span className="inline-block mr-1">☀️</span>
-                {viewMode === "owner" ? "MORNING VAGIF" : `HELLO, MEET ${userData.name.toUpperCase()}`}
+                {viewMode === "owner" ? `HELLO ${userData.name.split(' ')[0]?.toUpperCase()}` : `HELLO, MEET ${userData.name.toUpperCase()}`}
               </span>
             </motion.div>
 
@@ -141,50 +130,31 @@ export default function ProfileHero({ isLoaded, viewMode, userData }: ProfileHer
             </motion.p>
 
             {/* Social Links - Desktop Only */}
-            <motion.div variants={item} className="hidden md:block">
-              <div className="text-sm text-[#4a8ec7] mb-3">Say hi on:</div>
-              <div className="flex gap-3">
-                <motion.a
-                  href="https://twitter.com/username"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  whileHover={{ scale: 1.1, backgroundColor: "#252532" }}
-                  whileTap={{ scale: 0.95 }}
-                  className="w-10 h-10 rounded-full bg-[#1d1d26] flex items-center justify-center"
-                >
-                  <X className="w-4 h-4" />
-                </motion.a>
-                <motion.a
-                  href="https://t.me/username"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  whileHover={{ scale: 1.1, backgroundColor: "#252532" }}
-                  whileTap={{ scale: 0.95 }}
-                  className="w-10 h-10 rounded-full bg-[#1d1d26] flex items-center justify-center"
-                >
-                  <MessageCircle className="w-4 h-4" />
-                </motion.a>
-                <motion.a
-                  href="mailto:email@example.com"
-                  whileHover={{ scale: 1.1, backgroundColor: "#252532" }}
-                  whileTap={{ scale: 0.95 }}
-                  className="w-10 h-10 rounded-full bg-[#1d1d26] flex items-center justify-center"
-                >
-                  <Send className="w-4 h-4" />
-                </motion.a>
-                <motion.a
-                  href="https://instagram.com/username"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  whileHover={{ scale: 1.1, backgroundColor: "#252532" }}
-                  whileTap={{ scale: 0.95 }}
-                  className="w-10 h-10 rounded-full bg-[#1d1d26] flex items-center justify-center"
-                >
-                  <Instagram className="w-4 h-4" />
-                </motion.a>
-                <ProfileQRCode username={userData.name.toLowerCase()} viewMode={viewMode} />
-              </div>
-            </motion.div>
+            {activeLinks.length > 0 && (
+              <motion.div variants={item} className="hidden md:block">
+                <div className="text-sm text-[#4a8ec7] mb-3">Say hi on:</div>
+                <div className="flex gap-3 flex-wrap">
+                  {activeLinks.map((link) => {
+                    const Icon = getIcon(link.icon)
+                    return (
+                      <motion.a
+                        key={link.link_id}
+                        href={link.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        whileHover={{ scale: 1.1, backgroundColor: "#252532" }}
+                        whileTap={{ scale: 0.95 }}
+                        className="w-10 h-10 rounded-full bg-[#1d1d26] flex items-center justify-center"
+                        title={link.title}
+                      >
+                        <Icon className="w-4 h-4" />
+                      </motion.a>
+                    )
+                  })}
+                  <ProfileQRCode username={userData.name.toLowerCase()} viewMode={viewMode} />
+                </div>
+              </motion.div>
+            )}
           </motion.div>
         </div>
       </div>

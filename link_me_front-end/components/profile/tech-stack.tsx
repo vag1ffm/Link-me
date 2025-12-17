@@ -1,18 +1,27 @@
 "use client"
 
 import Link from "next/link"
-
 import { useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import { Code, Server, Palette, ChevronDown } from "lucide-react"
+import { ChevronDown } from "lucide-react"
+import * as LucideIcons from "lucide-react"
 import type { ViewMode } from "./page"
+import { TechCategory } from "@/types/techStack"
 
 interface ProfileTechStackProps {
   isLoaded: boolean
   viewMode: ViewMode
+  categories?: TechCategory[]
 }
 
-export default function ProfileTechStack({ isLoaded, viewMode }: ProfileTechStackProps) {
+// Get Lucide icon by name
+const getIcon = (iconName: string | null | undefined) => {
+  if (!iconName) return LucideIcons.Code
+  const IconComponent = (LucideIcons as Record<string, React.ComponentType<{ className?: string }>>)[iconName]
+  return IconComponent || LucideIcons.Code
+}
+
+export default function ProfileTechStack({ isLoaded, viewMode, categories = [] }: ProfileTechStackProps) {
   const [isSkillsOpen, setIsSkillsOpen] = useState(true)
 
   const container = {
@@ -31,23 +40,10 @@ export default function ProfileTechStack({ isLoaded, viewMode }: ProfileTechStac
     show: { y: 0, opacity: 1, transition: { type: "spring", stiffness: 300, damping: 24 } },
   }
 
-  const skillCategories = [
-    {
-      name: "Frontend",
-      icon: <Code className="w-4 h-4" />,
-      technologies: ["React", "Next.js", "TypeScript", "Tailwind CSS"],
-    },
-    {
-      name: "Backend",
-      icon: <Server className="w-4 h-4" />,
-      technologies: ["Node.js", "Python", "PostgreSQL", "GraphQL"],
-    },
-    {
-      name: "Design",
-      icon: <Palette className="w-4 h-4" />,
-      technologies: ["Figma", "Framer", "UI/UX", "Design Systems"],
-    },
-  ]
+  // Don't render if no categories
+  if (categories.length === 0) {
+    return null
+  }
 
   return (
     <section className="mb-12">
@@ -84,34 +80,37 @@ export default function ProfileTechStack({ isLoaded, viewMode }: ProfileTechStac
               className="overflow-hidden bg-[#121219] rounded-b-xl border-x border-b border-[#2a2a38]"
             >
               <div className="p-6 space-y-8">
-                {skillCategories.map((category, index) => (
-                  <motion.div
-                    key={index}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.1 * index }}
-                  >
-                    <div className="flex items-center gap-2 mb-3">
-                      <div className="w-8 h-8 rounded-lg bg-[#1d1d26] flex items-center justify-center text-[#4a8ec7]">
-                        {category.icon}
+                {categories.map((category, index) => {
+                  const Icon = getIcon(category.icon)
+                  return (
+                    <motion.div
+                      key={category.category_id}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.1 * index }}
+                    >
+                      <div className="flex items-center gap-2 mb-3">
+                        <div className="w-8 h-8 rounded-lg bg-[#1d1d26] flex items-center justify-center text-[#4a8ec7]">
+                          <Icon className="w-4 h-4" />
+                        </div>
+                        <h3 className="text-base md:text-lg font-medium">{category.name}</h3>
                       </div>
-                      <h3 className="text-base md:text-lg font-medium">{category.name}</h3>
-                    </div>
-                    <div className="flex flex-wrap gap-2 ml-2">
-                      {category.technologies.map((tech, techIndex) => (
-                        <motion.span
-                          key={techIndex}
-                          initial={{ opacity: 0, scale: 0.8 }}
-                          animate={{ opacity: 1, scale: 1 }}
-                          transition={{ delay: 0.05 * techIndex }}
-                          className="px-3 py-1.5 text-sm rounded-full bg-[#1d1d26] border border-[#2a2a38] text-[#a3c5e6] hover:border-[#4a8ec7]/30 transition-colors"
-                        >
-                          {tech}
-                        </motion.span>
-                      ))}
-                    </div>
-                  </motion.div>
-                ))}
+                      <div className="flex flex-wrap gap-2 ml-2">
+                        {(category.technologies || []).map((tech, techIndex) => (
+                          <motion.span
+                            key={tech.tech_id}
+                            initial={{ opacity: 0, scale: 0.8 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            transition={{ delay: 0.05 * techIndex }}
+                            className="px-3 py-1.5 text-sm rounded-full bg-[#1d1d26] border border-[#2a2a38] text-[#a3c5e6] hover:border-[#4a8ec7]/30 transition-colors"
+                          >
+                            {tech.name}
+                          </motion.span>
+                        ))}
+                      </div>
+                    </motion.div>
+                  )
+                })}
               </div>
             </motion.div>
           )}

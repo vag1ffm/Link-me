@@ -103,6 +103,55 @@ func (r *ProjectRepository) GetByUserID(ctx context.Context, userID int64) ([]pr
 	return projects, nil
 }
 
+// GetActiveByUserID returns only active projects for a user (for public profile)
+func (r *ProjectRepository) GetActiveByUserID(ctx context.Context, userID int64) ([]projectModel.Project, error) {
+	query := `
+		SELECT project_id, user_id, title, description, url, thumbnail_url, tags, role, status,
+		       start_date, end_date, position, is_active, created_at, updated_at
+		FROM projects
+		WHERE user_id = $1 AND is_active = true
+		ORDER BY position ASC
+	`
+
+	rows, err := r.db.QueryContext(ctx, query, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var projects []projectModel.Project
+	for rows.Next() {
+		var p projectModel.Project
+		err := rows.Scan(
+			&p.ID,
+			&p.UserID,
+			&p.Title,
+			&p.Description,
+			&p.URL,
+			&p.ThumbnailURL,
+			&p.Tags,
+			&p.Role,
+			&p.Status,
+			&p.StartDate,
+			&p.EndDate,
+			&p.Position,
+			&p.IsActive,
+			&p.CreatedAt,
+			&p.UpdatedAt,
+		)
+		if err != nil {
+			return nil, err
+		}
+		projects = append(projects, p)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return projects, nil
+}
+
 // CountByUserID returns the count of projects for a user
 func (r *ProjectRepository) CountByUserID(ctx context.Context, userID int64) (int, error) {
 	query := `SELECT COUNT(*) FROM projects WHERE user_id = $1`

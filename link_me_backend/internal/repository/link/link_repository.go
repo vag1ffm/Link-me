@@ -90,6 +90,49 @@ func (r *LinkRepository) GetByUserID(ctx context.Context, userID int64) ([]linkM
 	return links, nil
 }
 
+// GetActiveByUserID returns only active links for a user (for public profile)
+func (r *LinkRepository) GetActiveByUserID(ctx context.Context, userID int64) ([]linkModel.Link, error) {
+	query := `
+		SELECT link_id, user_id, title, url, icon, thumbnail_url, position, is_active, created_at, updated_at
+		FROM links
+		WHERE user_id = $1 AND is_active = true
+		ORDER BY position ASC
+	`
+
+	rows, err := r.db.QueryContext(ctx, query, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var links []linkModel.Link
+	for rows.Next() {
+		var l linkModel.Link
+		err := rows.Scan(
+			&l.ID,
+			&l.UserID,
+			&l.Title,
+			&l.URL,
+			&l.Icon,
+			&l.ThumbnailURL,
+			&l.Position,
+			&l.IsActive,
+			&l.CreatedAt,
+			&l.UpdatedAt,
+		)
+		if err != nil {
+			return nil, err
+		}
+		links = append(links, l)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return links, nil
+}
+
 // CountByUserID returns the count of links for a user
 func (r *LinkRepository) CountByUserID(ctx context.Context, userID int64) (int, error) {
 	query := `SELECT COUNT(*) FROM links WHERE user_id = $1`

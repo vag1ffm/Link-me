@@ -68,12 +68,14 @@ func main() {
 	// Initialize routes
 	routes.InitHealthRoutes(api)
 	routes.InitAuthRoutes(api, db)
+	routes.InitPublicProfileRoutes(api, db) // Public routes BEFORE protected routes
 	routes.InitUserRoutes(api, db)
 	routes.InitLinkRoutes(api, db)
 	routes.InitProfileRoutes(api, db)
 	routes.InitProjectRoutes(api, db)
 	routes.InitPlanRoutes(api, db)
 	routes.InitMeRoutes(api, db)
+	routes.InitTechStackRoutes(api, db)
 
 	// 🚀 Start server
 	addr := fmt.Sprintf(":%s", *port)

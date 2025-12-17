@@ -4,13 +4,15 @@ import { motion } from "framer-motion"
 import { ArrowUpRight } from "lucide-react"
 import Link from "next/link"
 import type { ViewMode } from "./page"
+import { Project } from "@/types/project"
 
 interface ProfileProjectsProps {
   isLoaded: boolean
   viewMode: ViewMode
+  projects?: Project[]
 }
 
-export default function ProfileProjects({ isLoaded, viewMode }: ProfileProjectsProps) {
+export default function ProfileProjects({ isLoaded, viewMode, projects = [] }: ProfileProjectsProps) {
   const container = {
     hidden: { opacity: 0 },
     show: {
@@ -27,36 +29,15 @@ export default function ProfileProjects({ isLoaded, viewMode }: ProfileProjectsP
     show: { y: 0, opacity: 1, transition: { type: "spring", stiffness: 300, damping: 24 } },
   }
 
-  const projects = [
-    {
-      id: "1",
-      name: "Vercel",
-      description: "Click to view",
-      url: "https://vercel.com",
-      icon: "V",
-    },
-    {
-      id: "2",
-      name: "Next.js",
-      description: "Made In Framer",
-      url: "https://nextjs.org",
-      icon: "N",
-    },
-    {
-      id: "3",
-      name: "React",
-      description: "Frontend Library",
-      url: "https://react.dev",
-      icon: "R",
-    },
-    {
-      id: "4",
-      name: "Tailwind",
-      description: "CSS Framework",
-      url: "https://tailwindcss.com",
-      icon: "T",
-    },
-  ]
+  // Don't render if no projects
+  if (projects.length === 0) {
+    return null
+  }
+
+  // Get first letter of project title for icon
+  const getProjectIcon = (title: string) => {
+    return title.charAt(0).toUpperCase()
+  }
 
   return (
     <section className="mb-12">
@@ -73,8 +54,8 @@ export default function ProfileProjects({ isLoaded, viewMode }: ProfileProjectsP
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {projects.map((project) => (
             <motion.a
-              key={project.id}
-              href={project.url}
+              key={project.project_id}
+              href={project.url || "#"}
               target="_blank"
               rel="noopener noreferrer"
               variants={item}
@@ -83,16 +64,26 @@ export default function ProfileProjects({ isLoaded, viewMode }: ProfileProjectsP
               className="relative group"
             >
               <div className="bg-gradient-to-br from-[#121219] to-[#1d1d26] rounded-xl p-4 flex items-center shadow-md transition-all duration-300 hover:shadow-lg hover:translate-y-[-2px] border border-[#2a2a38] hover:border-[#4a8ec7]/30 h-full">
-                <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-[#1d1d26] to-[#252532] flex items-center justify-center mr-3 shadow-inner">
-                  <div className="w-8 h-8 rounded-md bg-gradient-to-br from-[#4a8ec7] to-[#3a7eb7] flex items-center justify-center text-sm text-white font-bold shadow-sm">
-                    {project.icon}
-                  </div>
+                <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-[#1d1d26] to-[#252532] flex items-center justify-center mr-3 shadow-inner overflow-hidden">
+                  {project.thumbnail_url ? (
+                    <img 
+                      src={project.thumbnail_url} 
+                      alt={project.title}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-8 h-8 rounded-md bg-gradient-to-br from-[#4a8ec7] to-[#3a7eb7] flex items-center justify-center text-sm text-white font-bold shadow-sm">
+                      {getProjectIcon(project.title)}
+                    </div>
+                  )}
                 </div>
-                <div className="flex-1">
-                  <div className="font-medium">{project.name}</div>
-                  <div className="text-xs text-[#4a8ec7] opacity-0 group-hover:opacity-100 transition-opacity">
-                    {project.description}
-                  </div>
+                <div className="flex-1 min-w-0">
+                  <div className="font-medium truncate">{project.title}</div>
+                  {project.description && (
+                    <div className="text-xs text-[#4a8ec7] opacity-0 group-hover:opacity-100 transition-opacity truncate">
+                      {project.description}
+                    </div>
+                  )}
                 </div>
                 <div className="absolute top-3 right-3 bg-[#1d1d26] rounded-full p-1 shadow-md group-hover:bg-[#4a8ec7]/20 transition-colors">
                   <ArrowUpRight className="w-3 h-3 text-[#4a8ec7]" />

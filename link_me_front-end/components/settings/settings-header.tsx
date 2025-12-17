@@ -2,9 +2,20 @@
 
 import { useState, useEffect } from "react"
 import Link from "next/link"
+import { useQuery } from "@tanstack/react-query"
+import { getMe } from "@/services/userService"
+import { Eye, ExternalLink } from "lucide-react"
 
 export default function SettingsHeader() {
   const [isScrolled, setIsScrolled] = useState(false)
+
+  const { data: userData } = useQuery({
+    queryKey: ["me"],
+    queryFn: getMe,
+    staleTime: 1000 * 60 * 5, // 5 minutes
+  })
+
+  const user = userData?.data
 
   useEffect(() => {
     const handleScroll = () => {
@@ -30,19 +41,37 @@ export default function SettingsHeader() {
           </span>
         </Link>
 
-        <div className="flex items-center gap-6">
-          <Link href="/profile" className="text-sm hover:text-[#4a8ec7] transition-colors">
-            My Profile
-          </Link>
+        <div className="flex items-center gap-4">
+          {/* Preview Button */}
+          {user?.username && (
+            <Link 
+              href={`/${user.username}`}
+              target="_blank"
+              className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#1d1d26] hover:bg-[#252532] transition-colors text-sm"
+            >
+              <Eye className="w-4 h-4" />
+              <span className="hidden sm:inline">Preview</span>
+              <ExternalLink className="w-3 h-3 opacity-50" />
+            </Link>
+          )}
+          
           <Link href="/settings" className="text-sm text-[#4a8ec7] transition-colors">
             Settings
           </Link>
 
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#a3c5e6] via-[#7fa8d3] to-[#6a8cad] flex items-center justify-center overflow-hidden">
-              <img src="/vagif-avatar.png" alt="Profile" className="w-full h-full object-cover" />
+              {user?.avatar_url ? (
+                <img src={user.avatar_url} alt="Profile" className="w-full h-full object-cover" />
+              ) : (
+                <span className="text-xs font-medium text-white">
+                  {user?.first_name?.charAt(0) || "U"}
+                </span>
+              )}
             </div>
-            <span className="text-sm hidden md:inline">Vagif</span>
+            <span className="text-sm hidden md:inline">
+              {user?.first_name || "User"}
+            </span>
           </div>
         </div>
       </div>
