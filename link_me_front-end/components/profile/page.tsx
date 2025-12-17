@@ -73,8 +73,10 @@ export default function ProfilePage({ username, viewMode: initialViewMode = "pub
   // Build userData from API response
   const userData = {
     name: `${profile.first_name} ${profile.last_name}`.trim() || profile.username,
-    title: "Developer, Engineer, Creator", // TODO: Add title field to backend
-    bio: "I'm a software developer with a passion for creating beautiful and functional web applications.", // TODO: Add bio field to backend
+    title: profile.title || "Developer, Engineer, Creator",
+    bio:
+      profile.bio ||
+      "I'm a software developer with a passion for creating beautiful and functional web applications.",
     avatar: profile.avatar_url || "/placeholder-user.jpg",
     email: "", // Not exposed in public profile
   }
