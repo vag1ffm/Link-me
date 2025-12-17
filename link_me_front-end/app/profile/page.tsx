@@ -9,19 +9,19 @@ import { Loader2 } from "lucide-react"
 export default function ProfileRedirect() {
   const router = useRouter()
   
-  const { data: userData, isLoading, error } = useQuery({
+  const { data: userData } = useQuery({
     queryKey: ["me"],
     queryFn: getMe,
-    retry: false,
+    // retry: false,
   })
 
   useEffect(() => {
-    if (userData?.data?.username) {
-      router.replace(`/${userData.data.username}`)
-    } else if (error) {
+    if (userData?.username) {
+      router.replace(`/${userData.username}`)
+    } else {
       router.replace("/login")
     }
-  }, [userData, error, router])
+  }, [userData, router])
 
   return (
     <div className="min-h-screen bg-[#0d0d16] text-[#a3c5e6] font-sans flex items-center justify-center">

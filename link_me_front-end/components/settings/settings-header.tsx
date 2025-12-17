@@ -2,12 +2,23 @@
 
 import { useState, useEffect } from "react"
 import Link from "next/link"
-import { useQuery } from "@tanstack/react-query"
+import { useRouter } from "next/navigation"
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { getMe } from "@/services/userService"
-import { Eye, ExternalLink } from "lucide-react"
+import { logout } from "@/services/authService"
+import { Eye, ExternalLink, LogOut, User } from "lucide-react"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 
 export default function SettingsHeader() {
   const [isScrolled, setIsScrolled] = useState(false)
+  const router = useRouter()
+  const queryClient = useQueryClient()
 
   const { data: userData } = useQuery({
     queryKey: ["me"],
@@ -15,7 +26,24 @@ export default function SettingsHeader() {
     staleTime: 1000 * 60 * 5, // 5 minutes
   })
 
-  const user = userData?.data
+  const user = userData
+
+  const logoutMutation = useMutation({
+    mutationFn: logout,
+    onSuccess: () => {
+      queryClient.clear()
+      router.push("/login")
+    },
+    onError: (error) => {
+      console.error("Logout error:", error)
+      queryClient.clear()
+      router.push("/login")
+    },
+  })
+
+  const handleLogout = () => {
+    logoutMutation.mutate()
+  }
 
   useEffect(() => {
     const handleScroll = () => {
@@ -59,20 +87,47 @@ export default function SettingsHeader() {
             Settings
           </Link>
 
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#a3c5e6] via-[#7fa8d3] to-[#6a8cad] flex items-center justify-center overflow-hidden">
-              {user?.avatar_url ? (
-                <img src={user.avatar_url} alt="Profile" className="w-full h-full object-cover" />
-              ) : (
-                <span className="text-xs font-medium text-white">
-                  {user?.first_name?.charAt(0) || "U"}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button className="flex items-center gap-2 hover:opacity-80 transition-opacity cursor-pointer">
+                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#a3c5e6] via-[#7fa8d3] to-[#6a8cad] flex items-center justify-center overflow-hidden">
+                  {user?.avatar_url ? (
+                    <img src={user.avatar_url} alt="Profile" className="w-full h-full object-cover" />
+                  ) : (
+                    <span className="text-xs font-medium text-white">
+                      {user?.first_name?.charAt(0) || "U"}
+                    </span>
+                  )}
+                </div>
+                <span className="text-sm hidden md:inline">
+                  {user?.first_name || "User"}
                 </span>
-              )}
-            </div>
-            <span className="text-sm hidden md:inline">
-              {user?.first_name || "User"}
-            </span>
-          </div>
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent 
+              align="end" 
+              className="w-56 bg-[#1d1d26] border-[#2a2a38] text-[#a3c5e6]"
+            >
+              <DropdownMenuItem 
+                asChild
+                className="focus:bg-[#252532] focus:text-[#a3c5e6] cursor-pointer"
+              >
+                <Link href={`/${user?.username || ""}`} className="flex items-center gap-2">
+                  <User className="w-4 h-4" />
+                  <span>My Profile</span>
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator className="bg-[#2a2a38]" />
+              <DropdownMenuItem 
+                onClick={handleLogout}
+                disabled={logoutMutation.isPending}
+                className="focus:bg-[#252532] cursor-pointer text-red-400 focus:text-red-300"
+              >
+                <LogOut className="w-4 h-4" />
+                <span>{logoutMutation.isPending ? "Logging out..." : "Logout"}</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
     </header>
