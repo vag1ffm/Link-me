@@ -12,7 +12,6 @@ export default function ProfileRedirect() {
   const { data: userData } = useQuery({
     queryKey: ["me"],
     queryFn: getMe,
-    // retry: false,
   })
 
   useEffect(() => {

@@ -52,11 +52,11 @@ export default function AddProjectForm({
             reader.onload = (event) => {
                 img.onload = () => {
                     const canvas = document.createElement("canvas")
-                    const ctx = canvas.getContext("2d")
+                    const ctx = canvas.getContext("2d", { willReadFrequently: false })
                     if (!ctx) return
 
-                    // Resize to max 400x400
-                    const maxSize = 400
+                    // Resize to max 1200x1200 (higher quality)
+                    const maxSize = 1200
                     let { width, height } = img
 
                     if (width > height) {
@@ -73,10 +73,21 @@ export default function AddProjectForm({
 
                     canvas.width = width
                     canvas.height = height
+
+                    // Enable high-quality image rendering
+                    ctx.imageSmoothingEnabled = true
+                    ctx.imageSmoothingQuality = "high"
+
                     ctx.drawImage(img, 0, 0, width, height)
 
-                    // Convert to base64
-                    const base64 = canvas.toDataURL("image/jpeg", 0.8)
+                    // Determine format based on original file type
+                    const isPng = file.type === "image/png"
+                    const format = isPng ? "image/png" : "image/jpeg"
+                    // Use high quality: 0.95 for JPEG, PNG is lossless
+                    const quality = isPng ? undefined : 0.95
+
+                    // Convert to base64 with high quality
+                    const base64 = canvas.toDataURL(format, quality)
                     setThumbnailUrl(base64)
                     setIsProcessingImage(false)
                 }
@@ -258,7 +269,7 @@ export default function AddProjectForm({
                             className="hidden"
                         />
                         <span className="text-xs text-[#a3c5e6]/50">
-                            Click to upload project thumbnail (max 400x400)
+                            Click to upload project thumbnail (max 1200x1200)
                         </span>
                     </div>
                 </div>

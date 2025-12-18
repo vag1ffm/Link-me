@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion"
 import { Loader2 } from "lucide-react"
+import { UseFormRegister, FieldErrors, UseFormHandleSubmit, SubmitHandler } from "react-hook-form"
 
 const platformOptions = [
   { value: "Twitter", label: "Twitter" },
@@ -17,28 +18,28 @@ const platformOptions = [
   { value: "Figma", label: "Figma" },
 ]
 
+interface LinkFormData {
+  title: string
+  url: string
+  icon: string
+}
+
 interface AddLinkFormProps {
-  newTitle: string
-  setNewTitle: (value: string) => void
-  newUrl: string
-  setNewUrl: (value: string) => void
-  newIcon: string
-  setNewIcon: (value: string) => void
-  onSubmit: () => void
+  register: UseFormRegister<LinkFormData>
+  handleSubmit: UseFormHandleSubmit<LinkFormData>
+  onSubmit: SubmitHandler<LinkFormData>
   onCancel: () => void
   isPending: boolean
+  errors: FieldErrors<LinkFormData>
 }
 
 export default function AddLinkForm({
-  newTitle,
-  setNewTitle,
-  newUrl,
-  setNewUrl,
-  newIcon,
-  setNewIcon,
+  register,
+  handleSubmit,
   onSubmit,
   onCancel,
   isPending,
+  errors,
 }: AddLinkFormProps) {
   return (
     <motion.div
@@ -47,34 +48,53 @@ export default function AddLinkForm({
       exit={{ opacity: 0, height: 0 }}
       className="bg-[#1d1d26] rounded-lg p-4 border border-[#2a2a38] mb-4"
     >
-      <div className="space-y-4">
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div>
           <label className="block text-sm font-medium mb-1.5">Title</label>
           <input
             type="text"
-            value={newTitle}
-            onChange={(e) => setNewTitle(e.target.value)}
-            className="w-full px-4 py-2.5 bg-[#252532] border border-[#2a2a38] rounded-lg focus:outline-none focus:border-[#4a8ec7] transition-colors"
+            {...register("title", {
+              required: "Title is required",
+              minLength: {
+                value: 1,
+                message: "Title cannot be empty",
+              },
+            })}
+            className={`w-full px-4 py-2.5 bg-[#252532] border rounded-lg focus:outline-none focus:border-[#4a8ec7] transition-colors ${
+              errors.title ? "border-red-500" : "border-[#2a2a38]"
+            }`}
             placeholder="My Website"
           />
+          {errors.title && (
+            <p className="mt-1 text-sm text-red-400">{errors.title.message}</p>
+          )}
         </div>
 
         <div>
           <label className="block text-sm font-medium mb-1.5">URL</label>
           <input
             type="url"
-            value={newUrl}
-            onChange={(e) => setNewUrl(e.target.value)}
-            className="w-full px-4 py-2.5 bg-[#252532] border border-[#2a2a38] rounded-lg focus:outline-none focus:border-[#4a8ec7] transition-colors"
+            {...register("url", {
+              required: "URL is required",
+              pattern: {
+                value: /^https?:\/\/.+/,
+                message: "Please enter a valid URL (must start with http:// or https://)",
+              },
+            })}
+            className={`w-full px-4 py-2.5 bg-[#252532] border rounded-lg focus:outline-none focus:border-[#4a8ec7] transition-colors ${
+              errors.url ? "border-red-500" : "border-[#2a2a38]"
+            }`}
             placeholder="https://example.com"
           />
+          {errors.url && (
+            <p className="mt-1 text-sm text-red-400">{errors.url.message}</p>
+          )}
         </div>
 
         <div>
           <label className="block text-sm font-medium mb-1.5">Icon (Optional)</label>
           <select
-            value={newIcon}
-            onChange={(e) => setNewIcon(e.target.value)}
+            {...register("icon")}
             className="w-full px-4 py-2.5 bg-[#252532] border border-[#2a2a38] rounded-lg focus:outline-none focus:border-[#4a8ec7] transition-colors appearance-none"
           >
             <option value="">Auto-detect</option>
@@ -95,8 +115,7 @@ export default function AddLinkForm({
             Cancel
           </button>
           <button
-            type="button"
-            onClick={onSubmit}
+            type="submit"
             disabled={isPending}
             className="px-4 py-2 rounded-lg bg-gradient-to-r from-[#4a8ec7] to-[#3a7eb7] text-white hover:opacity-90 transition-opacity flex items-center gap-2"
           >
@@ -104,7 +123,7 @@ export default function AddLinkForm({
             Add Link
           </button>
         </div>
-      </div>
+      </form>
     </motion.div>
   )
 }

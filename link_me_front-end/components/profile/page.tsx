@@ -8,7 +8,8 @@ import ProfileTechStack from "./tech-stack"
 import ProfileProjects from "./projects"
 import ProfileFooter from "./footer"
 import { publicProfileService } from "@/services/publicProfileService"
-import { getMe } from "@/services/userService"
+import { getMe, meFromPublicProfile } from "@/services/userService"
+import type { MeResponse } from "@/types/user"
 import { Loader2 } from "lucide-react"
 
 export type ViewMode = "owner" | "public" | "admin"
@@ -22,11 +23,11 @@ export default function ProfilePage({ username, viewMode: initialViewMode = "pub
   const [isLoaded, setIsLoaded] = useState(false)
 
   // Get current user to determine if this is owner viewing their own profile
-  const { data: currentUser } = useQuery({
+  const { data: currentUser } = useQuery<MeResponse | null>({
     queryKey: ["me"],
-    queryFn: getMe,
-    staleTime: 1000 * 60 * 5,
+    queryFn: meFromPublicProfile,
     retry: false, // Don't retry if not authenticated
+    staleTime: 1000 * 60 * 5, // 5 minutes - same as profile data
   })
 
   const { data: profileData, isLoading, error } = useQuery({
@@ -36,7 +37,7 @@ export default function ProfilePage({ username, viewMode: initialViewMode = "pub
   })
 
   // Determine viewMode based on current user
-  const viewMode: ViewMode = currentUser?.data?.username === username ? "owner" : initialViewMode
+  const viewMode: ViewMode = currentUser?.username === username ? "owner" : initialViewMode
 
   const profile = profileData?.data
 
@@ -83,7 +84,7 @@ export default function ProfilePage({ username, viewMode: initialViewMode = "pub
 
   return (
     <div className="min-h-screen bg-[#0d0d16] text-[#a3c5e6] font-sans">
-      <ProfileHeader username={username} viewMode={viewMode} userData={userData} />
+      <ProfileHeader username={username} viewMode={viewMode} userData={userData} isAuthenticated={currentUser !== null} />
 
       <main className="container mx-auto px-4 py-8 md:py-12 max-w-5xl">
         <ProfileHero 

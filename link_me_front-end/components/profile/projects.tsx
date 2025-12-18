@@ -128,10 +128,10 @@ export default function ProfileProjects({ isLoaded, viewMode, projects = [] }: P
                     <img
                       src={selectedProject.thumbnail_url}
                       alt={selectedProject.title}
-                      className="w-full h-48 sm:h-64 object-cover"
+                      className="w-full aspect-[5/3] object-cover"
                     />
                   ) : (
-                    <div className="w-full h-48 sm:h-64 flex items-center justify-center text-[#a3c5e6]/40">
+                    <div className="w-full aspect-[4/3] flex items-center justify-center text-[#a3c5e6]/40">
                       <span className="text-5xl font-bold">{getProjectIcon(selectedProject.title)}</span>
                     </div>
                   )}

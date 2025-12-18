@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { useForm } from "react-hook-form"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import {
   DndContext,
@@ -26,12 +27,28 @@ import * as linkService from "@/services/linkService"
 import SortableLinkItem from "./SortableLinkItem"
 import AddLinkForm from "./AddLinkForm"
 
+interface LinkFormData {
+  title: string
+  url: string
+  icon: string
+}
+
 export default function LinksSettings() {
   const queryClient = useQueryClient()
   const [isAddingLink, setIsAddingLink] = useState(false)
-  const [newTitle, setNewTitle] = useState("")
-  const [newUrl, setNewUrl] = useState("")
-  const [newIcon, setNewIcon] = useState("")
+  
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<LinkFormData>({
+    defaultValues: {
+      title: "",
+      url: "",
+      icon: "",
+    },
+  })
 
   // Sensors for drag and drop
   const sensors = useSensors(
@@ -53,9 +70,7 @@ export default function LinksSettings() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["links"] })
       setIsAddingLink(false)
-      setNewTitle("")
-      setNewUrl("")
-      setNewIcon("")
+      reset()
       toast.success("Link created!")
     },
     onError: (error: Error & { response?: { data?: { message?: string } } }) => {
@@ -119,25 +134,18 @@ export default function LinksSettings() {
   }
 
   // Handle add link
-  const handleAddLink = () => {
-    if (!newTitle.trim() || !newUrl.trim()) {
-      toast.error("Title and URL are required")
-      return
-    }
-
+  const onSubmit = (data: LinkFormData) => {
     createMutation.mutate({
-      title: newTitle.trim(),
-      url: newUrl.trim(),
-      icon: newIcon || undefined,
+      title: data.title.trim(),
+      url: data.url.trim(),
+      icon: data.icon || undefined,
     })
   }
 
   // Handle cancel
   const handleCancel = () => {
     setIsAddingLink(false)
-    setNewTitle("")
-    setNewUrl("")
-    setNewIcon("")
+    reset()
   }
 
   // Handle URL update (with optimistic update)
@@ -219,15 +227,12 @@ export default function LinksSettings() {
       <AnimatePresence>
         {isAddingLink && (
           <AddLinkForm
-            newTitle={newTitle}
-            setNewTitle={setNewTitle}
-            newUrl={newUrl}
-            setNewUrl={setNewUrl}
-            newIcon={newIcon}
-            setNewIcon={setNewIcon}
-            onSubmit={handleAddLink}
+            register={register}
+            handleSubmit={handleSubmit}
+            onSubmit={onSubmit}
             onCancel={handleCancel}
             isPending={createMutation.isPending}
+            errors={errors}
           />
         )}
       </AnimatePresence>

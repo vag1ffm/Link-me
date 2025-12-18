@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { getMe } from "@/services/userService"
 import { logout } from "@/services/authService"
-import { Eye, ExternalLink, LogOut, User } from "lucide-react"
+import { Eye, ExternalLink, LogOut, User, Settings } from "lucide-react"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -83,9 +83,6 @@ export default function SettingsHeader() {
             </Link>
           )}
           
-          <Link href="/settings" className="text-sm text-[#4a8ec7] transition-colors">
-            Settings
-          </Link>
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -108,6 +105,7 @@ export default function SettingsHeader() {
               align="end" 
               className="w-56 bg-[#1d1d26] border-[#2a2a38] text-[#a3c5e6]"
             >
+             
               <DropdownMenuItem 
                 asChild
                 className="focus:bg-[#252532] focus:text-[#a3c5e6] cursor-pointer"
@@ -115,6 +113,15 @@ export default function SettingsHeader() {
                 <Link href={`/${user?.username || ""}`} className="flex items-center gap-2">
                   <User className="w-4 h-4" />
                   <span>My Profile</span>
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                asChild
+                className="focus:bg-[#252532] focus:text-[#a3c5e6] cursor-pointer"
+              >
+                <Link href={`/settings`} className="flex items-center gap-2">
+                  <Settings className="w-4 h-4" />
+                  <span>Settings</span>
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuSeparator className="bg-[#2a2a38]" />

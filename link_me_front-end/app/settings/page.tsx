@@ -1,24 +1,39 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect, Suspense } from "react"
+import { useSearchParams, useRouter } from "next/navigation"
 import SettingsHeader from "@/components/settings/settings-header"
 import GeneralSettings from "@/components/settings/GeneralSettings/GeneralSettings"
 import LinksSettings from "@/components/settings/LinksSettings/links-settings"
 import TechStackSettings from "@/components/settings/TechStackSettings"
 import ProjectsSettings from "@/components/settings/ProjectsSettings/projects-settings"
-import AppearanceSettings from "@/components/settings/appearance-settings"
 import SecuritySettings from "@/components/settings/security-settings"
 
+function SettingsContent() {
+  const searchParams = useSearchParams()
+  const router = useRouter()
+  const tabParam = searchParams.get("tab")
+  
+  const validTabs = ["general", "links", "tech-stack", "projects", "appearance", "security"]
+  const defaultTab = "general"
+  
+  const [activeTab, setActiveTab] = useState(
+    tabParam && validTabs.includes(tabParam) ? tabParam : defaultTab
+  )
 
+  useEffect(() => {
+    if (tabParam && validTabs.includes(tabParam)) {
+      setActiveTab(tabParam)
+    }
+  }, [tabParam])
 
-export default function SettingsPage() {
-  const [activeTab, setActiveTab] = useState("general")
-
+  const handleTabChange = (tab: string) => {
+    setActiveTab(tab)
+    router.push(`/settings?tab=${tab}`)
+  }
 
   return (
-    <div className="min-h-screen bg-[#0d0d16] text-[#a3c5e6] font-sans">
-      <SettingsHeader />
-
+    <>
       <div className="container mx-auto px-4 py-8 md:py-12">
         <div className="max-w-6xl mx-auto">
           <h1 className="text-2xl md:text-3xl font-bold mb-2">Profile Settings</h1>
@@ -28,21 +43,21 @@ export default function SettingsPage() {
             <div className="lg:col-span-3">
               <nav className="space-y-1">
                 <button
-                  onClick={() => setActiveTab("general")}
+                  onClick={() => handleTabChange("general")}
                   className={`w-full text-left px-3 py-2 rounded-lg transition-colors ${activeTab === "general" ? "bg-[#1d1d26] text-[#a3c5e6]" : "text-[#a3c5e6]/80 hover:bg-[#1d1d26]/50"
                     }`}
                 >
                   General
                 </button>
                 <button
-                  onClick={() => setActiveTab("links")}
+                  onClick={() => handleTabChange("links")}
                   className={`w-full text-left px-3 py-2 rounded-lg transition-colors ${activeTab === "links" ? "bg-[#1d1d26] text-[#a3c5e6]" : "text-[#a3c5e6]/80 hover:bg-[#1d1d26]/50"
                     }`}
                 >
                   Social Links
                 </button>
                 <button
-                  onClick={() => setActiveTab("tech-stack")}
+                  onClick={() => handleTabChange("tech-stack")}
                   className={`w-full text-left px-3 py-2 rounded-lg transition-colors ${activeTab === "tech-stack"
                       ? "bg-[#1d1d26] text-[#a3c5e6]"
                       : "text-[#a3c5e6]/80 hover:bg-[#1d1d26]/50"
@@ -51,23 +66,23 @@ export default function SettingsPage() {
                   Tech Stack
                 </button>
                 <button
-                  onClick={() => setActiveTab("projects")}
+                  onClick={() => handleTabChange("projects")}
                   className={`w-full text-left px-3 py-2 rounded-lg transition-colors ${activeTab === "projects" ? "bg-[#1d1d26] text-[#a3c5e6]" : "text-[#a3c5e6]/80 hover:bg-[#1d1d26]/50"
                     }`}
                 >
                   Projects
                 </button>
-                <button
-                  onClick={() => setActiveTab("appearance")}
+                {/* <button
+                  onClick={() => handleTabChange("appearance")}
                   className={`w-full text-left px-3 py-2 rounded-lg transition-colors ${activeTab === "appearance"
                       ? "bg-[#1d1d26] text-[#a3c5e6]"
                       : "text-[#a3c5e6]/80 hover:bg-[#1d1d26]/50"
                     }`}
                 >
                   Appearance
-                </button>
+                </button> */}
                 <button
-                  onClick={() => setActiveTab("security")}
+                  onClick={() => handleTabChange("security")}
                   className={`w-full text-left px-3 py-2 rounded-lg transition-colors ${activeTab === "security" ? "bg-[#1d1d26] text-[#a3c5e6]" : "text-[#a3c5e6]/80 hover:bg-[#1d1d26]/50"
                     }`}
                 >
@@ -82,13 +97,33 @@ export default function SettingsPage() {
                 {activeTab === "links" && <LinksSettings />}
                 {activeTab === "tech-stack" && <TechStackSettings />}
                 {activeTab === "projects" && <ProjectsSettings />}
-                {activeTab === "appearance" && <AppearanceSettings />}
+                {/* {activeTab === "appearance" && <AppearanceSettings />} */}
                 {activeTab === "security" && <SecuritySettings />}
               </div>
             </div>
           </div>
         </div>
       </div>
+    </>
+  )
+}
+
+export default function SettingsPage() {
+  return (
+    <div className="min-h-screen bg-[#0d0d16] text-[#a3c5e6] font-sans">
+      <SettingsHeader />
+      <Suspense fallback={
+        <div className="container mx-auto px-4 py-8 md:py-12">
+          <div className="max-w-6xl mx-auto">
+            <div className="animate-pulse">
+              <div className="h-8 bg-[#1d1d26] rounded w-64 mb-2"></div>
+              <div className="h-4 bg-[#1d1d26] rounded w-96 mb-8"></div>
+            </div>
+          </div>
+        </div>
+      }>
+        <SettingsContent />
+      </Suspense>
     </div>
   )
 }

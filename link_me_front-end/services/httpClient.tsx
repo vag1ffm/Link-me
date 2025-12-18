@@ -136,6 +136,11 @@ class HttpClient {
         return axiosInstance.get<T>(url, { params, paramsSerializer });
     }
 
+    publicGet<T = unknown>(parameters: { url: string }): Promise<AxiosResponse<T>> {
+        const { url } = parameters;
+        return axios.get<T>(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080"}${url}`, { withCredentials: true });
+    }
+
     generalPut<T = unknown>(parameters: { url: string; payload: unknown }): Promise<AxiosResponse<T>> {
         const { url, payload } = parameters;
         return axiosInstance.put<T>(url, payload);
@@ -154,10 +159,7 @@ class HttpClient {
         return axiosInstance.patch<T>(url, payload);
     }
 
-    publicGet<T = unknown>(parameters: { url: string }): Promise<AxiosResponse<T>> {
-        const { url } = parameters;
-        return axios.get<T>(url, { withCredentials: true });
-    }
+  
 
     uploadFile<T = unknown>(parameters: { url: string; formData: FormData }): Promise<AxiosResponse<T>> {
         const { url, formData } = parameters;
