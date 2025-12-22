@@ -47,7 +47,7 @@ func LoadConfig() (*Config, error) {
 		Database: DatabaseConfig{
 			Host:     getEnv("DB_HOST", "localhost"),
 			Port:     getEnv("DB_PORT", "5432"),
-			User:     getEnv("DB_USER", "vag1ffm"),
+			User:     getEnv("DB_USER", getDefaultDBUser()),
 			Password: getEnv("DB_PASSWORD", ""),
 			Name:     getEnv("DB_NAME", "link_me"),
 			SSLMode:  getEnv("DB_SSLMODE", "disable"),
@@ -77,5 +77,12 @@ func getEnv(key, defaultValue string) string {
 		return value
 	}
 	return defaultValue
+}
+
+func getDefaultDBUser() string {
+	if user := os.Getenv("USER"); user != "" {
+		return user
+	}
+	return "postgres"
 }
 

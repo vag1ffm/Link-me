@@ -154,13 +154,13 @@ export default function Footer() {
             &copy; {new Date().getFullYear()} ProfileLink. All rights reserved.
           </p>
           <div className="flex gap-6">
-            <Link href="#" className="text-sm text-[#a3c5e6]/60 hover:text-[#4a8ec7] transition-colors">
+            <Link href="/privacy" className="text-sm text-[#a3c5e6]/60 hover:text-[#4a8ec7] transition-colors">
               Privacy Policy
             </Link>
-            <Link href="#" className="text-sm text-[#a3c5e6]/60 hover:text-[#4a8ec7] transition-colors">
+            <Link href="/terms" className="text-sm text-[#a3c5e6]/60 hover:text-[#4a8ec7] transition-colors">
               Terms of Service
             </Link>
-            <Link href="#" className="text-sm text-[#a3c5e6]/60 hover:text-[#4a8ec7] transition-colors">
+            <Link href="/cookies" className="text-sm text-[#a3c5e6]/60 hover:text-[#4a8ec7] transition-colors">
               Cookies
             </Link>
           </div>

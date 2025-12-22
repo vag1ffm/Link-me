@@ -38,13 +38,13 @@ export default function Header() {
 
         {/* Desktop Navigation */}
         <nav className="hidden md:flex items-center gap-8">
-          <Link href="#features" className="text-sm hover:text-[#4a8ec7] transition-colors">
+          <Link href="/#features" className="text-sm hover:text-[#4a8ec7] transition-colors">
             Features
           </Link>
-          <Link href="#examples" className="text-sm hover:text-[#4a8ec7] transition-colors">
+          <Link href="/#examples" className="text-sm hover:text-[#4a8ec7] transition-colors">
             Examples
           </Link>
-          <Link href="#pricing" className="text-sm hover:text-[#4a8ec7] transition-colors">
+          <Link href="/#pricing" className="text-sm hover:text-[#4a8ec7] transition-colors">
             Pricing
           </Link>
           <div className="flex items-center gap-3">
@@ -82,21 +82,21 @@ export default function Header() {
         >
           <div className="container mx-auto py-4 px-4 flex flex-col gap-4">
             <Link
-              href="#features"
+              href="/#features"
               className="py-2 px-4 rounded-lg hover:bg-[#1d1d26] transition-colors"
               onClick={() => setIsMobileMenuOpen(false)}
             >
               Features
             </Link>
             <Link
-              href="#examples"
+              href="/#examples"
               className="py-2 px-4 rounded-lg hover:bg-[#1d1d26] transition-colors"
               onClick={() => setIsMobileMenuOpen(false)}
             >
               Examples
             </Link>
             <Link
-              href="#pricing"
+              href="/#pricing"
               className="py-2 px-4 rounded-lg hover:bg-[#1d1d26] transition-colors"
               onClick={() => setIsMobileMenuOpen(false)}
             >

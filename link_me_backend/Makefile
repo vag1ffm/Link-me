@@ -1,4 +1,4 @@
-.PHONY: help build run dev clean test migrate
+.PHONY: help build run dev clean test migrate db
 
 help: ## Show this help
 	@echo "Available commands:"
@@ -41,4 +41,17 @@ lint: ## Run linter
 	@echo "🔍 Running linter..."
 	@golangci-lint run
 	@echo "✅ Linting complete"
+
+db: ## Create database and run init script
+	@echo "🗄️  Creating database..."
+	@DB_NAME=$${DB_NAME:-link_me}; \
+	DB_USER=$${DB_USER:-$$(whoami)}; \
+	DB_HOST=$${DB_HOST:-localhost}; \
+	DB_PORT=$${DB_PORT:-5432}; \
+	PSQL=$$(which psql 2>/dev/null || echo "/opt/homebrew/opt/postgresql@15/bin/psql" || echo "psql"); \
+	echo "Creating database $$DB_NAME if not exists..."; \
+	$$PSQL -h $$DB_HOST -p $$DB_PORT -U $$DB_USER -d postgres -c "CREATE DATABASE $$DB_NAME;" 2>/dev/null || echo "Database $$DB_NAME already exists or error occurred"; \
+	echo "Running init script..."; \
+	$$PSQL -h $$DB_HOST -p $$DB_PORT -U $$DB_USER -d $$DB_NAME -f migrations/init_db.sql; \
+	echo "✅ Database initialized"
 
