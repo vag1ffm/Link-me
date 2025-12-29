@@ -1,6 +1,8 @@
 import httpClient from "./httpClient"
 import { Plan, PlansResponse, PlanResponse } from "@/types/plan"
 
+export type { Plan }
+
 export const getPlans = async (): Promise<Plan[]> => {
     const parameters = {
         url: `/api/v1/plans`,

@@ -4,7 +4,7 @@ import { motion } from "framer-motion"
 import { Check } from "lucide-react"
 import Link from "next/link"
 import { useQuery } from "@tanstack/react-query"
-import { getPlans, type Plan } from "@/services/planService"
+import { getPlans } from "@/services/planService"
 
 export default function PricingSection() {
   const { data: plans = [], isLoading } = useQuery({
@@ -96,7 +96,7 @@ export default function PricingSection() {
                 </div>
 
                 <Link
-                  href="/signup"
+                  href={`/pay?plan=${encodeURIComponent(plan.name)}`}
                   className={`w-full py-2 rounded-lg text-center font-medium ${
                     plan.popular
                       ? "bg-gradient-to-r from-[#4a8ec7] to-[#3a7eb7] text-white"
